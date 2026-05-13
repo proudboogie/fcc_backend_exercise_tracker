@@ -13,6 +13,7 @@ app.get('/', (req, res) => {
 });
 
 var users = [];
+var exercises = [];
 
 // 2.3. POST to /api/users and return JSON
 app.route('/api/users').post(function(req,res){
@@ -20,11 +21,25 @@ app.route('/api/users').post(function(req,res){
 
   res.json({'username': users[users.length-1].username, '_id':users[users.length-1]._id})
 })
+
 // 4.5.6. GET request to get a list of all users, in array
 .get(function(req,res){
   res.json(users)
 })
 
+// 7.8. POST to /api/users/:_id/exercises and response with exercise and user data
+app.post('/api/users/:_id/exercises',function(req,res){
+  let user = users.find(user => user._id == req.params._id);
+  let duration = parseInt(req.body.duration);
+  let date = new Date(req.body.date);
+  if(date == 'Invalid Date') date = new Date();
+
+  exercises.push({username: user.username, _id:req.params._id, description:req.body.description, duration:duration, date:date.toDateString()})
+
+  res.json(exercises[exercises.length-1])
+})
+
+// 9.
 
 const listener = app.listen(process.env.PORT || 3000, () => {
   console.log('Your app is listening on port ' + listener.address().port)
