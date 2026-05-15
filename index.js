@@ -17,7 +17,8 @@ var exercises = [];
 
 // 2.3. POST to /api/users and return JSON
 app.route('/api/users').post(function(req,res){
-  users.push({username:req.body.username, _id:users.length})
+  // Test 6. Needs _id to be a string
+  users.push({username:req.body.username, _id:users.length.toString()})
 
   res.json({'username': users[users.length-1].username, '_id':users[users.length-1]._id})
 })
@@ -39,7 +40,7 @@ app.post('/api/users/:_id/exercises',function(req,res){
   res.json(exercises[exercises.length-1])
 })
 
-// 9...16. GET request to /api/users/:_id/logs
+// 9...15. GET request to /api/users/:_id/logs
 app.get('/api/users/:_id/logs',function(req,res){
   let user = users.find(user => user._id == req.params._id);
     
@@ -51,6 +52,31 @@ app.get('/api/users/:_id/logs',function(req,res){
       delete exercise.username;
       delete exercise._id;
     });
+  
+    // 16. You can add from, to and limit parameters 
+    let from = req.query.from;
+    let to = req.query.to;
+    let limit = req.query.limit;
+    
+    if(from){
+      let fromDate = new Date(from); 
+
+       userExercises = userExercises.filter( exercise => {
+        let exerciseDate = new Date(exercise.date)
+        if(exerciseDate > fromDate) return exercise      
+      }) 
+      
+    }
+    if(to) {
+      let toDate = new Date(to);
+      
+       userExercises = userExercises.filter( exercise => {
+        let exerciseDate = new Date(exercise.date) 
+        if( exerciseDate < toDate ) return exercise       
+      }) 
+    }
+
+    if(limit) userExercises.length = limit;
 
   res.json({username:user.username, count:count, _id:user._id, log: userExercises})
 })
