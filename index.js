@@ -12,9 +12,6 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/views/index.html')
 });
 
-var users = [];
-var exercises = [];
-
 // Mongoose
 mongoose.connect(process.env.MONGO_URI, {dbName: 'exercise_tracker'}).
 then(() => console.log('Successfully connected to MongoDB!')).
@@ -95,7 +92,6 @@ app.get('/api/users/:_id/logs',async function(req,res){
       if( exerciseDate < toDate ) return exercise       
     }) 
   }
-
   if(limit) userExercises.length = limit; 
 
   res.json({username:user.username, count:count, _id:user._id.toString(), log: userExercises})
