@@ -1,9 +1,9 @@
+require('dotenv').config()
 const express = require('express')
 const app = express()
 const cors = require('cors')
 const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
-require('dotenv').config()
 
 app.use(bodyParser.urlencoded({extended:false}));
 app.use(cors())
@@ -15,12 +15,38 @@ app.get('/', (req, res) => {
 var users = [];
 var exercises = [];
 
+// Mongoose
+mongoose.connect(process.env.MONGO_URI, {dbName: 'exercise_tracker'}).
+then(() => console.log('Successfully connected to MongoDB!')).
+catch(error => console.error(error));
+
+// Schema and Models
+const userSchema = new mongoose.Schema({
+  username : String
+});
+
+const User = mongoose.model('User', userSchema);
+
+const exerciseSchema = new mongoose.Schema({
+  description : String,
+  duration : Number,
+  date : String,
+  user_id : {
+    type : mongoose.Schema.Types.ObjectId, ref: 'User'
+  }
+});
+
+const Exercise = mongoose.model('Exercise', exerciseSchema);
+
 // 2.3. POST to /api/users and return JSON
-app.route('/api/users').post(function(req,res){
-  // Test 6. Needs _id to be a string
+app.route('/api/users').post(async function(req,res){
   users.push({username:req.body.username, _id:users.length.toString()})
 
-  res.json({'username': users[users.length-1].username, '_id':users[users.length-1]._id})
+  const newUsername = req.body.username;
+  let newUser = new User({username: newUsername});
+  await newUser.save();
+
+  res.json({'username': newUser.username, '_id':newUser._id.toString()})
 })
 
 // 4.5.6. GET request to get a list of all users
