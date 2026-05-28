@@ -38,8 +38,6 @@ const Exercise = mongoose.model('Exercise', exerciseSchema);
 
 // 2.3. POST to /api/users and return JSON
 app.route('/api/users').post(async function(req,res){
-  //users.push({username:req.body.username, _id:users.length.toString()})
-
   const newUsername = req.body.username;
   let newUser = new User({username: newUsername});
   await newUser.save();
@@ -56,18 +54,13 @@ app.route('/api/users').post(async function(req,res){
 
 // 7.8. POST request to /api/users/:_id/exercises and response with exercise and user data
 app.post('/api/users/:_id/exercises',async function(req,res){
-  const userId = req.params._id;
-  const user = await User.findById(userId);
+  const user = await User.findById(req.params._id);
   const duration = parseInt(req.body.duration);
   const description = req.body.description;
   let date = new Date(req.body.date);
   if(date == 'Invalid Date') date = new Date();
-  
-  //const userD = users.find(user => user._id == req.params._id);
-  // Warrada username en exercises
-  //exercises.push({username: userD.username, _id:req.params._id, description:description, duration:duration, date:date.toDateString()})
 
-  let newExercise = new Exercise({description: description, duration: duration, date: date.toDateString(), user_id: userId})
+  let newExercise = new Exercise({description: description, duration: duration, date: date.toDateString(), user_id: user._id.toString()})
   await newExercise.save();
 
   res.json({username: user.username, description: newExercise.description, duration: newExercise.duration, date: newExercise.date, _id: newExercise.user_id.toString()})
@@ -75,15 +68,6 @@ app.post('/api/users/:_id/exercises',async function(req,res){
 
 // 9...15. GET request to /api/users/:_id/logs
 app.get('/api/users/:_id/logs',async function(req,res){
- // let user = users.find(user => user._id == req.params._id);    
- //   let userExercises = exercises.filter(exercise => exercise._id == user._id);
-  //  let count = userExercises.length;
-  // "forEach doesn't return anything"
-  /* userExercises.forEach(exercise => {
-    delete exercise.username;
-    delete exercise._id;
-  }); */
-
   const userId = req.params._id;
   const user = await User.findById(userId);
   let userExercises = await Exercise.find({user_id : userId}, 'description duration date -_id')
@@ -94,7 +78,7 @@ app.get('/api/users/:_id/logs',async function(req,res){
   let to = req.query.to;
   let limit = req.query.limit;
   
-  /* if(from){
+  if(from){
     let fromDate = new Date(from); 
 
       userExercises = userExercises.filter( exercise => {
@@ -112,10 +96,9 @@ app.get('/api/users/:_id/logs',async function(req,res){
     }) 
   }
 
-  if(limit) userExercises.length = limit; */
+  if(limit) userExercises.length = limit; 
 
   res.json({username:user.username, count:count, _id:user._id.toString(), log: userExercises})
-  //res.json({username:user.username, count:count, _id:user._id, log: userExercises})
 })
 
 const listener = app.listen(process.env.PORT || 3000, () => {
