@@ -86,8 +86,8 @@ app.get('/api/users/:_id/logs',async function(req,res){
 
   const userId = req.params._id;
   const user = await User.findById(userId);
-  const userExercises = await Exercise.find({user_id : userId})
-  
+  let userExercises = await Exercise.find({user_id : userId}, 'description duration date -_id')
+  const count = userExercises.length;
 
   // 16. You can add from, to and limit parameters 
   let from = req.query.from;
@@ -114,7 +114,7 @@ app.get('/api/users/:_id/logs',async function(req,res){
 
   if(limit) userExercises.length = limit; */
 
-  res.json('prueba')
+  res.json({username:user.username, count:count, _id:user._id.toString(), log: userExercises})
   //res.json({username:user.username, count:count, _id:user._id, log: userExercises})
 })
 
